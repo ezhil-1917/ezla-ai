@@ -1,0 +1,21 @@
+fastapi
+uvicorn
+httpx
+python-multipart
+edge-tts
+faster-whisper
+sympy
+cryptography
+
+pymupdf>=1.24,<2
+pypdf>=4.0,<6
+
+# Local English TTS (model weights downloaded separately)
+kokoro-onnx>=0.6.0
+soundfile
+
+# Physics Practical Notebook Analyzer (CPU/headless compatible)
+numpy>=1.24,<3
+scipy>=1.10,<2
+matplotlib>=3.7,<4
+Pillow>=10,<13
