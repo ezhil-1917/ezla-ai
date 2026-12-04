@@ -1,0 +1,44 @@
+/* EZLA V5.3.3/5.3.4 — organised Settings page.
+   The Settings list is split into labelled sections (Account, Assistant, Memory & data, …).
+   Section labels are small, quiet headings like Claude's settings; rows keep their existing look.
+   Short state values ("Set up", "Auto", "7 enabled") sit on the right; descriptions are subtitles. */
+#czb > h4.sec {
+  margin: 26px 6px 8px;
+  font: 600 12px/1 var(--sans);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--m);
+}
+#czb > h4.sec:first-child { margin-top: 6px; }
+#czb > .grp { margin-bottom: 0; }
+
+/* rows: label block takes the free space, value is capped so a long name/email can't squeeze it */
+#czb .rw .lb { min-width: 0; flex: 1 1 auto; }
+#czb .rw .lb > small { line-height: 1.35; margin-top: 2px; }
+#czb .rw .v {
+  flex: 0 1 auto;
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* rows without a value (descriptions live in the subtitle) — chevron stays pinned right */
+#czb .rw .v:empty { display: none; }
+#czb .rw .chev { margin-left: auto; flex: 0 0 15px; }
+#czb .rw .v:not(:empty) + .chev { margin-left: 8px; }
+
+/* V5.3.4 — Advanced preferences + Advanced Tools */
+#czb .adv-pad{padding:14px}
+#czb .adv-col{flex-wrap:wrap;gap:10px}
+#czb .adv-col .chips{flex:1 1 100%}
+#czb .adv-ta{display:block;width:100%;box-sizing:border-box;resize:vertical;min-height:96px;max-height:40vh;background:var(--bg);color:var(--t);border:1px solid var(--ln);border-radius:12px;padding:11px 12px;font:inherit;font-size:14px;line-height:1.5}
+#czb .adv-ta:focus{outline:2px solid color-mix(in srgb,var(--a) 45%,transparent);border-color:var(--a)}
+#czb .adv-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+#czb .adv-sp{flex:1}
+#czb .adv-row button:disabled{opacity:.45;cursor:not-allowed}
+#czb .adv-danger{color:#d84c4c;border-color:color-mix(in srgb,#d84c4c 55%,var(--ln))}
+#czb .adv-danger:hover{background:#d84c4c;color:#fff}
+#czb .adv-msg{min-height:1.4em;text-align:center;margin-top:14px}
+#czb .adv-foot{margin:16px 6px 0}
+#czb .adv-col .chips{justify-content:flex-start}
+#czb .adv-col .chips button{flex:0 0 auto}

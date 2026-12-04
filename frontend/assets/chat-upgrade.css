@@ -1,0 +1,333 @@
+/* EZLA V5.3.2 — Claude-style chat interface (header, composer, reply actions) & live preview drawer.
+   Loaded last so it wins over the earlier layers. Colours come from theme variables
+   (--bg --p --t --m --ln --a --pc), so every theme keeps working. */
+
+/* 0. Shared tokens */
+#bar,
+main > header,
+#chat {
+  --hover: color-mix(in srgb, var(--t) 7%, transparent);
+  --hairline: color-mix(in srgb, var(--t) 13%, transparent);
+}
+
+/* 1. Header — the menu button is part of the row again (it used to be a floating
+      position:fixed button that sat on top of the logo and the title). */
+main > header {
+  height: 56px !important;
+  min-height: 56px !important;
+  padding: 0 12px 0 10px !important;
+  gap: 4px !important;
+  align-items: center !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--ln) 55%, transparent) !important;
+  background: color-mix(in srgb, var(--bg) 86%, transparent) !important;
+  backdrop-filter: blur(16px) !important;
+  flex-shrink: 0 !important;
+  overflow: visible !important;
+}
+main > header > button {
+  width: 36px !important;
+  height: 36px !important;
+  flex: 0 0 36px !important;
+  padding: 0 !important;
+  display: inline-grid !important;
+  place-items: center !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  color: var(--m) !important;
+  line-height: 0 !important;
+  transform: none !important;
+}
+main > header > button .ic {
+  display: block !important;
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px !important;
+  min-height: 20px !important;
+  transform: none !important;
+}
+main > header > button:hover {
+  background: var(--hover) !important;
+  color: var(--t) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+main > header > button:active { transform: scale(.94) !important; }
+main > header > button.on {
+  background: color-mix(in srgb, var(--a) 13%, transparent) !important;
+  color: var(--a) !important;
+}
+/* first button = the three-line menu: static, same box as its neighbours, centred lines */
+main > header > button:first-child {
+  position: static !important;
+  inset: auto !important;
+  z-index: auto !important;
+  color: var(--t) !important;
+  margin: 0 2px 0 0 !important;
+}
+main > header > #av {
+  flex: 0 0 28px !important;
+  width: 28px !important;
+  height: 28px !important;
+  margin: 0 6px 0 0 !important;
+  align-self: center !important;
+}
+main > header h1 {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  text-align: left !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: 600 17px/1 var(--sans) !important;
+  letter-spacing: 0.06em !important;
+}
+main > header .version-chip,
+main > header .st { flex: 0 0 auto; align-self: center; }
+@media (max-width: 560px) {
+  main > header { padding: 0 8px !important; gap: 2px !important; }
+  main > header > button:first-child { width: 36px !important; height: 36px !important; border-radius: 10px !important; }
+}
+
+/* 2. Centered, breathable conversation stream */
+#chat {
+  flex: 1 1 auto !important;
+  padding: 24px max(16px, calc((100% - 780px) / 2)) 32px !important;
+  gap: 22px !important;
+  scroll-behavior: smooth;
+}
+
+/* User message bubble */
+#chat > .m.user {
+  align-self: flex-end !important;
+  max-width: min(82%, 620px) !important;
+  padding: 12px 18px !important;
+  border-radius: 22px 22px 6px 22px !important;
+  background: color-mix(in srgb, var(--a) 14%, var(--u)) !important;
+  border: 1px solid color-mix(in srgb, var(--a) 22%, var(--ln)) !important;
+  font: 450 15px/1.6 var(--sans) !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+}
+
+/* Assistant response (editorial stream with brand avatar) */
+#chat > .m.assistant {
+  width: 100% !important;
+  max-width: 780px !important;
+  padding: 2px 0 4px 44px !important;
+  font: 400 15.5px/1.75 var(--sans) !important;
+  color: var(--t);
+}
+#chat > .m.assistant::before,
+#chat > .m.assistant.live::before {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  left: 0 !important;
+  top: 2px !important;
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 10px !important;
+  background: #090814 url("/assets/ezla-logo.png") center/cover no-repeat !important;
+  border: 1px solid color-mix(in srgb, var(--a) 35%, var(--ln)) !important;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--a) 20%, transparent);
+}
+
+/* 3. Action row under replies — quiet ghost icon buttons, like Claude */
+#chat > .m .acts {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap;
+  margin: 8px 0 0 -7px !important; /* pull the first icon's edge in line with the reply text */
+  gap: 2px !important;
+}
+#chat > .m .acts button {
+  width: 30px;
+  height: 30px;
+  padding: 0 !important;
+  display: inline-grid !important;
+  place-items: center !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: var(--m) !important;
+  line-height: 0;
+  transform: none !important;
+}
+#chat > .m .acts button .ic { width: 16px !important; height: 16px !important; transform: none !important; }
+#chat > .m .acts button:hover {
+  background: var(--hover) !important;
+  color: var(--t) !important;
+  border-color: transparent !important;
+}
+#chat > .m .acts button:active { transform: scale(.92) !important; }
+/* the text button ("View explanation") keeps its label */
+#chat > .m .acts button[data-a="why"] {
+  width: auto;
+  padding: 0 10px !important;
+  font: 500 13px/1 var(--sans) !important;
+  line-height: 1 !important;
+  gap: 4px;
+}
+
+/* 4. Composer — Claude-style: one soft rounded box, ghost tool buttons on the left,
+      model picker + voice + flat accent send button on the right */
+#bar {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  column-gap: 2px !important;
+  row-gap: 0 !important;
+  width: min(780px, calc(100% - 24px)) !important;
+  margin: 4px auto 16px !important;
+  padding: 10px 10px 10px 12px !important;
+  border-radius: 24px !important;
+  background: var(--p) !important;
+  border: 1px solid var(--hairline) !important;
+  box-shadow: 0 4px 22px rgba(0, 0, 0, 0.06) !important;
+  transition: border-color .18s ease, box-shadow .18s ease !important;
+}
+#bar:hover { border-color: color-mix(in srgb, var(--t) 20%, transparent) !important; }
+#bar:focus-within {
+  border-color: color-mix(in srgb, var(--t) 28%, transparent) !important;
+  box-shadow: 0 6px 28px rgba(0, 0, 0, 0.09) !important;
+}
+#bar textarea#in {
+  order: -1;
+  flex: 1 1 100% !important;
+  width: 100% !important;
+  min-height: 36px !important;
+  max-height: 150px !important;
+  padding: 4px 6px 10px !important;
+  font: 400 15.5px/1.5 var(--sans) !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* all tool buttons: same 34px box, same radius, same icon size, same centre line */
+#bar > button {
+  width: 34px !important;
+  height: 34px !important;
+  flex: 0 0 34px !important;
+  padding: 0 !important;
+  display: inline-grid !important;
+  place-items: center !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--m) !important;
+  line-height: 0 !important;
+  font-size: 0 !important;
+}
+#bar > button .ic {
+  display: block !important;
+  width: 20px !important;
+  height: 20px !important;
+  transform: none !important;
+}
+#bar > button:hover {
+  background: var(--hover) !important;
+  color: var(--t) !important;
+}
+/* "+" (attach) gets the thin outline Claude uses */
+#bar > button:first-of-type {
+  border: 1px solid var(--hairline) !important;
+}
+/* hands-free voice button: softly filled, like Claude's voice-mode button */
+#bar > button[onclick^="openTalk"] {
+  background: color-mix(in srgb, var(--t) 8%, transparent) !important;
+  color: var(--t) !important;
+}
+#bar > button[onclick^="openTalk"]:hover {
+  background: color-mix(in srgb, var(--t) 13%, transparent) !important;
+}
+
+/* model picker: plain text + chevron on ONE line (it used to stack because of display:grid) */
+#bar #modelbtn {
+  margin-left: auto !important;
+  width: auto !important;
+  max-width: min(220px, 42vw) !important;
+  flex: 0 1 auto !important;
+  height: 34px !important;
+  padding: 0 8px 0 10px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  color: var(--m) !important;
+  font: 500 13.5px/1 var(--sans) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+}
+#bar #modelbtn .ic {
+  width: 14px !important;
+  height: 14px !important;
+  flex: 0 0 14px !important;
+  opacity: .8;
+}
+#bar #modelbtn:hover { background: var(--hover) !important; color: var(--t) !important; }
+
+/* send: flat accent rounded square with an up arrow; dim while the box is empty */
+#bar #go.pri {
+  margin-left: 4px !important;
+  background: var(--a) !important;
+  color: var(--pc, #fff) !important;
+  transition: opacity .15s ease, background .15s ease, transform .12s ease !important;
+}
+#bar #go.pri .ic { width: 18px !important; height: 18px !important; stroke-width: 2.2; }
+#bar #go.pri:hover { background: var(--a) !important; color: var(--pc, #fff) !important; opacity: .88; }
+#bar:has(#in:placeholder-shown) #go.pri[title="Send"] { opacity: .4; cursor: default; }
+#bar:has(#in:placeholder-shown) #go.pri[title="Send"]:hover { opacity: .4; }
+
+@media (max-width: 560px) {
+  #bar { width: calc(100% - 16px) !important; padding: 8px 8px 8px 10px !important; border-radius: 22px !important; }
+  #bar #go.pri { margin-left: 4px !important; }
+}
+
+/* 5. Welcome screen & quick suggestion chips */
+#welcome {
+  margin: auto !important;
+  padding: 24px 16px;
+  max-width: 640px !important;
+  text-align: center;
+}
+#welcome h2 {
+  font: 600 clamp(24px, 4vw, 32px)/1.2 var(--sans) !important;
+  background: var(--brand, linear-gradient(135deg, var(--a), var(--b)));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 8px !important;
+}
+#welcome .chips {
+  margin-top: 20px;
+  gap: 8px;
+}
+#welcome .chips button {
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 13px;
+  background: var(--p);
+  border: 1px solid var(--ln);
+}
+
+/* 6. Claude-Artifacts style slide-over preview drawer (#pv) */
+#pv {
+  width: min(700px, 96vw) !important;
+  z-index: 45 !important;
+  border-left: 1px solid var(--ln) !important;
+  background: var(--p) !important;
+  box-shadow: -24px 0 80px rgba(0, 0, 0, 0.35) !important;
+}
+.pvh {
+  height: 52px;
+  padding: 0 14px !important;
+  background: var(--bg);
+}
